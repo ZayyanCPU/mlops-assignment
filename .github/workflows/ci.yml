@@ -1,0 +1,142 @@
+# MLOps CI/CD Pipeline
+# Runs on push and pull requests to main branch
+
+name: MLOps CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  # Job 1: Linting
+  lint:
+    name: Code Linting
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.10'
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install flake8 pylint
+        pip install -r requirements.txt
+    
+    - name: Run flake8
+      run: |
+        # Stop the build if there are Python syntax errors or undefined names
+        flake8 src/ api/ --count --select=E9,F63,F7,F82 --show-source --statistics
+        # Exit-zero treats all errors as warnings
+        flake8 src/ api/ --count --exit-zero --max-complexity=10 --max-line-length=100 --statistics
+    
+    - name: Run pylint
+      run: |
+        pylint src/ api/ --exit-zero --max-line-length=100
+
+  # Job 2: Testing
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+    needs: lint
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.10'
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+    
+    - name: Generate test dataset
+      run: |
+        python src/generate_data.py
+    
+    - name: Run unit tests
+      run: |
+        pytest tests/ -v --tb=short --cov=src --cov-report=term-missing
+    
+    - name: Upload coverage report
+      uses: actions/upload-artifact@v4
+      with:
+        name: coverage-report
+        path: .coverage
+
+  # Job 3: Training Verification
+  train:
+    name: Verify Training Script
+    runs-on: ubuntu-latest
+    needs: test
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.10'
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+    
+    - name: Generate dataset
+      run: |
+        python src/generate_data.py
+    
+    - name: Run training script
+      run: |
+        python src/train.py
+    
+    - name: Verify model output
+      run: |
+        if [ -f "models/model.pkl" ]; then
+          echo "✅ Model successfully created!"
+          ls -la models/
+        else
+          echo "❌ Model file not found!"
+          exit 1
+        fi
+    
+    - name: Upload trained model
+      uses: actions/upload-artifact@v4
+      with:
+        name: trained-model
+        path: models/model.pkl
+
+  # Job 4: Docker Build (optional)
+  docker:
+    name: Docker Build
+    runs-on: ubuntu-latest
+    needs: train
+    if: github.event_name == 'push'
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+    
+    - name: Build Docker image
+      run: |
+        docker build -t mlops-app:test .
+    
+    - name: Test Docker container
+      run: |
+        docker run --rm mlops-app:test python -c "print('Docker container works!')"

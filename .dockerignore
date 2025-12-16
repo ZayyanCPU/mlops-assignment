@@ -1,0 +1,36 @@
+# Ignore everything by default
+*
+
+# Allow specific files and directories
+!requirements.txt
+!src/
+!api/
+!tests/
+!data/.gitkeep
+!models/.gitkeep
+
+# Ignore Python cache
+**/__pycache__
+**/*.pyc
+**/*.pyo
+
+# Ignore virtual environments
+.venv/
+venv/
+env/
+
+# Ignore git
+.git/
+.gitignore
+
+# Ignore DVC
+.dvc/
+dvcstore/
+*.dvc
+
+# Ignore IDE settings
+.vscode/
+.idea/
+
+# Ignore local data (will be generated)
+data/*.csv
