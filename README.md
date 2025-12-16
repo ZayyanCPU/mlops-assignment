@@ -1,14 +1,65 @@
-# MLOps Assignment - Complete Pipeline
+# MLOps Loan Prediction Pipeline
 
-## 📋 Project Overview
+A complete end-to-end MLOps project demonstrating machine learning best practices including model training, API serving, data versioning, workflow orchestration, containerization, and testing.
 
-This project demonstrates a complete MLOps pipeline including:
-- **Data Version Control (DVC)** for dataset management
-- **CI/CD with GitHub Actions** for automated testing
-- **Docker containerization** for reproducible environments
-- **Apache Airflow** for workflow orchestration
-- **FastAPI** for ML model serving
-- **AWS deployment** (EC2 + S3)
+![Python](https://img.shields.io/badge/Python-3.10-blue)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-green)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-1.2+-orange)
+![Docker](https://img.shields.io/badge/Docker-Ready-blue)
+![Airflow](https://img.shields.io/badge/Apache%20Airflow-2.7-red)
+![DVC](https://img.shields.io/badge/DVC-3.0+-purple)
+
+---
+
+## 📋 Table of Contents
+
+- [Overview](#-overview)
+- [Features](#-features)
+- [Project Structure](#-project-structure)
+- [Tech Stack](#-tech-stack)
+- [Getting Started](#-getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Installation](#installation)
+  - [Quick Start](#quick-start)
+- [Usage](#-usage)
+  - [Training the Model](#training-the-model)
+  - [Running the API](#running-the-api)
+  - [API Endpoints](#api-endpoints)
+- [Docker Deployment](#-docker-deployment)
+- [Apache Airflow Pipeline](#-apache-airflow-pipeline)
+- [Data Version Control (DVC)](#-data-version-control-dvc)
+- [Testing](#-testing)
+- [API Documentation](#-api-documentation)
+- [Model Information](#-model-information)
+- [Contributing](#-contributing)
+- [License](#-license)
+
+---
+
+## 🎯 Overview
+
+This project implements a **Loan Prediction System** using machine learning. The system predicts whether a loan application will be approved or rejected based on applicant features such as age, income, credit score, and years of employment.
+
+The project follows MLOps best practices including:
+- **Reproducible ML pipelines** with DVC
+- **Automated workflow orchestration** with Apache Airflow
+- **RESTful API serving** with FastAPI
+- **Containerization** with Docker
+- **Comprehensive testing** with pytest
+
+---
+
+## ✨ Features
+
+| Feature | Description |
+|---------|-------------|
+| 🤖 **ML Model Training** | Random Forest classifier with hyperparameter tuning |
+| 🌐 **REST API** | FastAPI-based prediction service with Swagger docs |
+| 📦 **Containerization** | Docker support for consistent deployments |
+| 🔄 **Pipeline Orchestration** | Apache Airflow DAGs for automated workflows |
+| 📊 **Data Versioning** | DVC for tracking data and model versions |
+| ✅ **Testing** | Comprehensive unit tests with pytest |
+| 📝 **API Documentation** | Auto-generated OpenAPI/Swagger documentation |
 
 ---
 
@@ -16,131 +67,121 @@ This project demonstrates a complete MLOps pipeline including:
 
 ```
 ML Assignment 2/
-├── .github/
-│   └── workflows/
-│       └── ci.yml              # GitHub Actions CI/CD pipeline
-├── api/
+│
+├── api/                        # FastAPI Application
 │   ├── __init__.py
-│   └── main.py                 # FastAPI application
-├── dags/
-│   └── train_pipeline.py       # Airflow DAG
-├── data/
-│   ├── .gitkeep
-│   └── dataset.csv.dvc         # DVC tracked dataset
-├── models/
-│   ├── .gitkeep
-│   └── model.pkl               # Trained model (DVC tracked)
-├── src/
+│   └── main.py                 # API endpoints and prediction logic
+│
+├── src/                        # Source Code
 │   ├── __init__.py
-│   ├── generate_data.py        # Dataset generation script
-│   └── train.py                # Model training script
-├── tests/
+│   ├── generate_data.py        # Synthetic data generation
+│   └── train.py                # Model training pipeline
+│
+├── dags/                       # Apache Airflow DAGs
+│   └── train_pipeline.py       # ML training workflow DAG
+│
+├── data/                       # Dataset Directory
+│   ├── dataset.csv             # Training dataset
+│   └── dataset.csv.dvc         # DVC tracking file
+│
+├── models/                     # Trained Models
+│   └── model.pkl               # Serialized model & scaler
+│
+├── tests/                      # Unit Tests
 │   ├── __init__.py
-│   └── test_train.py           # Unit tests
-├── .dvc/                       # DVC configuration
-├── .dockerignore
-├── .dvcignore
-├── .gitignore
-├── docker-compose.yml          # Airflow setup
-├── Dockerfile                  # Main Dockerfile
-├── Dockerfile.train            # Training-only Dockerfile
-├── dvc.lock                    # DVC pipeline lock file
-├── dvc.yaml                    # DVC pipeline definition
+│   └── test_train.py           # Training pipeline tests
+│
+├── docker-compose.yml          # Airflow orchestration setup
+├── Dockerfile                  # API container definition
+├── Dockerfile.train            # Training container definition
+├── dvc.yaml                    # DVC pipeline configuration
 ├── requirements.txt            # Python dependencies
 └── README.md                   # This file
 ```
 
 ---
 
-## 🚀 Task 1: Project Setup + Version Control (Git + DVC)
+## 🛠 Tech Stack
 
-### 1.1 Create Project Structure
+| Category | Technology |
+|----------|------------|
+| **Language** | Python 3.10 |
+| **ML Framework** | scikit-learn |
+| **API Framework** | FastAPI + Uvicorn |
+| **Workflow Orchestration** | Apache Airflow 2.7 |
+| **Data Versioning** | DVC 3.0 |
+| **Containerization** | Docker & Docker Compose |
+| **Testing** | pytest, pytest-cov |
+| **Data Processing** | pandas, NumPy |
+| **Model Serialization** | joblib |
 
-#### Commands Used:
-```powershell
-# Initialize Git repository
-git init
+---
 
-# Create Python virtual environment
-python -m venv .venv
+## 🚀 Getting Started
 
-# Activate virtual environment (Windows)
-.\.venv\Scripts\activate
+### Prerequisites
 
-# Install dependencies
-pip install -r requirements.txt
-```
+- **Python 3.10+**
+- **Docker & Docker Compose** (for containerized deployment)
+- **Git** (for version control)
 
-#### Terminal Output:
-```
-Initialized empty Git repository in C:/Users/zayya/Downloads/ML Assignment 2/.git/
-```
+### Installation
 
-### 1.2 Initialize DVC
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd "ML Assignment 2"
+   ```
 
-#### Commands Used:
-```powershell
-# Initialize DVC
-python -m dvc init
+2. **Create a virtual environment**
+   ```bash
+   python -m venv venv
+   
+   # Windows
+   .\venv\Scripts\activate
+   
+   # Linux/macOS
+   source venv/bin/activate
+   ```
 
-# Add local remote storage
-python -m dvc remote add -d myremote ./dvcstore
+3. **Install dependencies**
+   ```bash
+   pip install -r requirements.txt
+   ```
 
+4. **Initialize DVC** (if not already initialized)
+   ```bash
+   dvc init
+   ```
+
+### Quick Start
+
+```bash
 # Generate dataset
 python src/generate_data.py
 
-# Track dataset with DVC
-python -m dvc add data/dataset.csv
+# Train the model
+python src/train.py
 
-# Add DVC files to Git
-git add data/dataset.csv.dvc .dvc .dvcignore
-
-# Commit changes
-git commit -m "Add dataset with DVC"
+# Start the API server
+uvicorn api.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-#### Terminal Output:
-```
-Initialized DVC repository.
-Setting 'myremote' as a default remote.
-Dataset generated successfully!
-Shape: (1000, 5)
-Columns: ['age', 'income', 'credit_score', 'years_employed', 'loan_approved']
+Visit `http://localhost:8000/docs` for the interactive API documentation.
 
-Class distribution:
-loan_approved
-1    751
-0    249
-```
+---
 
-#### DVC File Content (data/dataset.csv.dvc):
-```yaml
-outs:
-- md5: be1c5c54acb869e94827602cc373d591
-  size: 19204
-  hash: md5
-  path: dataset.csv
+## 📖 Usage
+
+### Training the Model
+
+The training script loads the dataset, preprocesses features, trains a Random Forest classifier, and saves the model.
+
+```bash
+python src/train.py
 ```
 
-### 1.3 Create Training Pipeline
-
-#### Commands Used:
-```powershell
-# Add DVC stage for training
-python -m dvc stage add -n train_model \
-    -d src/train.py \
-    -d data/dataset.csv \
-    -o models/model.pkl \
-    "python src/train.py"
-
-# Run the DVC pipeline
-python -m dvc repro
-
-# Check DVC status
-python -m dvc status
-```
-
-#### Training Output:
+**Output:**
 ```
 ==================================================
 ML TRAINING PIPELINE
@@ -150,380 +191,331 @@ ML TRAINING PIPELINE
 Loaded dataset with shape: (1000, 5)
 
 [Step 2] Preparing data...
-Training samples: 800
-Testing samples: 200
-
-[Step 3] Training model...
 Model training completed!
-
-[Step 4] Evaluating model...
 
 ==================================================
 MODEL EVALUATION RESULTS
 ==================================================
-Accuracy: 0.8350
+Accuracy: 0.8850
 
-Classification Report:
-              precision    recall  f1-score   support
-
-           0       0.68      0.58      0.63        48
-           1       0.87      0.91      0.89       152
-
-    accuracy                           0.83       200
-
-[Step 5] Saving model...
 Model saved to: models/model.pkl
-
-==================================================
-TRAINING PIPELINE COMPLETED SUCCESSFULLY!
-==================================================
 ```
 
-#### DVC Pipeline (dvc.yaml):
+### Running the API
+
+**Development mode (with auto-reload):**
+```bash
+uvicorn api.main:app --reload --port 8000
+```
+
+**Production mode:**
+```bash
+uvicorn api.main:app --host 0.0.0.0 --port 8000 --workers 4
+```
+
+### API Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/` | Root endpoint with API info |
+| `GET` | `/health` | Health check endpoint |
+| `GET` | `/docs` | Swagger UI documentation |
+| `GET` | `/redoc` | ReDoc documentation |
+| `POST` | `/predict` | Single prediction |
+| `POST` | `/predict/batch` | Batch predictions |
+| `GET` | `/model/info` | Model metadata |
+
+#### Example: Single Prediction
+
+**Request:**
+```bash
+curl -X POST "http://localhost:8000/predict" \
+     -H "Content-Type: application/json" \
+     -d '{
+           "age": 35,
+           "income": 75000,
+           "credit_score": 720,
+           "years_employed": 8
+         }'
+```
+
+**Response:**
+```json
+{
+  "prediction": 1,
+  "probability": 0.8725,
+  "loan_status": "APPROVED",
+  "message": "Loan application is APPROVED with 87.25% confidence"
+}
+```
+
+#### Example: Batch Prediction
+
+**Request:**
+```bash
+curl -X POST "http://localhost:8000/predict/batch" \
+     -H "Content-Type: application/json" \
+     -d '{
+           "instances": [
+             {"age": 35, "income": 75000, "credit_score": 720, "years_employed": 8},
+             {"age": 22, "income": 30000, "credit_score": 580, "years_employed": 1}
+           ]
+         }'
+```
+
+**Response:**
+```json
+{
+  "predictions": [
+    {"prediction": 1, "probability": 0.8725, "loan_status": "APPROVED"},
+    {"prediction": 0, "probability": 0.2341, "loan_status": "REJECTED"}
+  ],
+  "count": 2
+}
+```
+
+---
+
+## 🐳 Docker Deployment
+
+### Build and Run API Container
+
+```bash
+# Build the Docker image
+docker build -t mlops-loan-api .
+
+# Run the container
+docker run -p 8000:8000 mlops-loan-api
+```
+
+### Using Docker Compose (with Airflow)
+
+```bash
+# Set Airflow UID (Linux/macOS)
+echo -e "AIRFLOW_UID=$(id -u)" > .env
+
+# For Windows, create .env file with:
+# AIRFLOW_UID=50000
+
+# Start all services
+docker-compose up -d
+
+# View logs
+docker-compose logs -f
+
+# Stop all services
+docker-compose down
+```
+
+**Access Points:**
+- **Airflow UI:** http://localhost:8080 (default: airflow/airflow)
+- **API:** http://localhost:8000
+
+---
+
+## 🔄 Apache Airflow Pipeline
+
+The Airflow DAG (`dags/train_pipeline.py`) orchestrates the complete ML workflow:
+
+```
+generate_data → preprocess_data → train_model → evaluate_model → save_model
+```
+
+### DAG Tasks
+
+| Task | Description |
+|------|-------------|
+| `generate_data` | Generate/load synthetic dataset |
+| `preprocess_data` | Clean and prepare features |
+| `train_model` | Train Random Forest classifier |
+| `evaluate_model` | Calculate accuracy and metrics |
+| `save_model` | Save model to disk |
+
+### Running the DAG
+
+1. Start Airflow services:
+   ```bash
+   docker-compose up -d
+   ```
+
+2. Access Airflow UI at `http://localhost:8080`
+
+3. Enable and trigger the `ml_training_pipeline` DAG
+
+---
+
+## 📊 Data Version Control (DVC)
+
+DVC tracks the dataset and model files for reproducibility.
+
+### DVC Pipeline
+
 ```yaml
 stages:
   train_model:
     cmd: python src/train.py
     deps:
-    - data/dataset.csv
-    - src/train.py
+      - data/dataset.csv
+      - src/train.py
     outs:
-    - models/model.pkl
+      - models/model.pkl
+```
+
+### Common DVC Commands
+
+```bash
+# Initialize DVC
+dvc init
+
+# Track data files
+dvc add data/dataset.csv
+
+# Run the pipeline
+dvc repro
+
+# Push data to remote storage
+dvc push
+
+# Pull data from remote storage
+dvc pull
+
+# View pipeline status
+dvc status
 ```
 
 ---
 
-## 🔄 Task 2: CI/CD Pipeline (GitHub Actions)
+## 🧪 Testing
 
-### 2.1 Workflow File
+### Run All Tests
 
-Located at: `.github/workflows/ci.yml`
-
-The workflow includes:
-- **Linting Job**: Runs flake8 and pylint
-- **Testing Job**: Runs pytest with coverage
-- **Training Verification Job**: Verifies training script works
-- **Docker Build Job**: Builds and tests Docker image
-
-#### Workflow Triggers:
-- Push to `main` or `master` branch
-- Pull requests to `main` or `master` branch
-
-### 2.2 Test Results
-
-#### Commands Used:
-```powershell
-# Run unit tests
-python -m pytest tests/ -v
-
-# Run with coverage
-python -m pytest tests/ -v --cov=src --cov-report=term-missing
+```bash
+pytest tests/ -v
 ```
 
-#### Test Output:
-```
-============================= test session starts =============================
-platform win32 -- Python 3.14.0, pytest-9.0.2
-collected 13 items
+### Run with Coverage
 
+```bash
+pytest tests/ -v --cov=src --cov-report=html
+```
+
+### Test Categories
+
+| Test Class | Description |
+|------------|-------------|
+| `TestDataLoading` | Dataset generation and loading tests |
+| `TestDataPreparation` | Feature preparation and scaling tests |
+| `TestModelTraining` | Model training and evaluation tests |
+
+### Example Test Output
+
+```
+========================= test session starts ==========================
 tests/test_train.py::TestDataLoading::test_generate_dataset_shape PASSED
 tests/test_train.py::TestDataLoading::test_generate_dataset_columns PASSED
 tests/test_train.py::TestDataLoading::test_generate_dataset_target_values PASSED
-tests/test_train.py::TestDataLoading::test_load_data_file_not_found PASSED
 tests/test_train.py::TestDataPreparation::test_prepare_data_split_sizes PASSED
 tests/test_train.py::TestDataPreparation::test_prepare_data_feature_count PASSED
-tests/test_train.py::TestDataPreparation::test_prepare_data_scaling PASSED
-tests/test_train.py::TestModelTraining::test_train_model_returns_model PASSED
-tests/test_train.py::TestModelTraining::test_model_predictions_shape PASSED
-tests/test_train.py::TestModelTraining::test_model_predictions_binary PASSED
-tests/test_train.py::TestModelTraining::test_model_accuracy_reasonable PASSED
-tests/test_train.py::TestShapeValidation::test_input_output_dimensions PASSED
-tests/test_train.py::TestShapeValidation::test_feature_dimension_consistency PASSED
-
-============================= 13 passed in 9.84s =============================
-```
-
-#### Linting Output:
-```powershell
-python -m flake8 src/ api/ --count --exit-zero --max-line-length=100 --statistics
+========================= 5 passed in 1.23s ============================
 ```
 
 ---
 
-## 🐳 Task 3: Docker
+## 📚 API Documentation
 
-### 3.1 Dockerfile
+FastAPI automatically generates interactive API documentation:
 
-```dockerfile
-FROM python:3.10-slim
+- **Swagger UI:** http://localhost:8000/docs
+- **ReDoc:** http://localhost:8000/redoc
+- **OpenAPI JSON:** http://localhost:8000/openapi.json
 
-WORKDIR /app
+### Input Schema
 
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
-
-RUN apt-get update && apt-get install -y gcc && rm -rf /var/lib/apt/lists/*
-
-COPY requirements.txt .
-RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir -r requirements.txt
-
-COPY . .
-RUN mkdir -p data models
-
-# Generate dataset and train model
-RUN python src/generate_data.py
-RUN python src/train.py
-
-EXPOSE 8000
-
-CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
-```
-
-### 3.2 Build and Run Commands
-
-```powershell
-# Build Docker image
-docker build -t mlops-app .
-
-# Run Docker container
-docker run -p 8000:8000 mlops-app
-
-# Run training only
-docker run mlops-app python src/train.py
-```
-
-### 3.3 Push to Docker Hub
-
-```powershell
-# Login to Docker Hub
-docker login
-
-# Tag image
-docker tag mlops-app yourusername/mlops-app:v1
-
-# Push to Docker Hub
-docker push yourusername/mlops-app:v1
-```
-
-**Docker Hub Repository**: `https://hub.docker.com/r/zayyancpu/mlops`
-
----
-
-## 🔧 Task 4: Airflow Pipeline
-
-### 4.1 Start Airflow (Docker Compose)
-
-```powershell
-# Create required directories
-mkdir logs, plugins
-
-# Set Airflow UID (Linux/Mac)
-echo "AIRFLOW_UID=$(id -u)" > .env
-
-# Start Airflow
-docker-compose up -d
-
-# Access Airflow UI
-# URL: http://localhost:8080
-# Username: airflow
-# Password: airflow
-```
-
-### 4.2 DAG Details
-
-The DAG `train_pipeline` includes:
-1. **generate_data**: Generates synthetic dataset
-2. **load_and_preprocess**: Loads and preprocesses data
-3. **train_model**: Trains Random Forest classifier
-4. **save_model**: Saves model to disk
-5. **log_results**: Logs final metrics
-
-#### DAG Schedule: Daily (`@daily`)
-
----
-
-## 🌐 Task 5: RESTful API (FastAPI)
-
-### 5.1 API Endpoints
-
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/` | GET | API information |
-| `/health` | GET | Health check |
-| `/predict` | POST | Single prediction |
-| `/predict/batch` | POST | Batch predictions |
-| `/model/info` | GET | Model information |
-
-### 5.2 Run API Locally
-
-```powershell
-# Start API server
-uvicorn api.main:app --reload --host 0.0.0.0 --port 8000
-
-# Access API docs
-# Swagger UI: http://localhost:8000/docs
-# ReDoc: http://localhost:8000/redoc
-```
-
-### 5.3 Test API with cURL
-
-```powershell
-# Health check
-curl http://localhost:8000/health
-
-# Make prediction
-curl -X POST http://localhost:8000/predict `
-    -H "Content-Type: application/json" `
-    -d '{"age": 35, "income": 75000, "credit_score": 720, "years_employed": 8}'
-```
-
-#### Sample Response:
 ```json
 {
-    "prediction": 1,
-    "probability": 0.8234,
-    "loan_status": "APPROVED",
-    "message": "Loan application is APPROVED with 82.34% confidence"
+  "age": 35,              // 18-100, required
+  "income": 75000.0,      // >= 0, required
+  "credit_score": 720,    // 300-850, required
+  "years_employed": 8     // >= 0, required
 }
 ```
 
-### 5.4 Containerized API
+### Output Schema
 
-```powershell
-# Build API container
-docker build -t mlops-api .
-
-# Run API container
-docker run -p 8000:8000 mlops-api
-
-# Test API
-curl http://localhost:8000/health
+```json
+{
+  "prediction": 1,
+  "probability": 0.8725,
+  "loan_status": "APPROVED",
+  "message": "Loan application is APPROVED with 87.25% confidence"
+}
 ```
 
 ---
 
-## ☁️ Task 6: AWS EC2 + S3 Deployment
+## 🧠 Model Information
 
-### 6.1 Create S3 Bucket
+### Model Details
 
-1. Go to AWS Console → S3
-2. Create bucket: `mlops-dataset-bucket`
-3. Upload `data/dataset.csv`
-4. Configure bucket policy for access
+| Attribute | Value |
+|-----------|-------|
+| **Algorithm** | Random Forest Classifier |
+| **n_estimators** | 100 |
+| **max_depth** | 10 |
+| **Train/Test Split** | 80/20 |
+| **Scaler** | StandardScaler |
 
-```bash
-# AWS CLI commands
-aws s3 mb s3://mlops-dataset-bucket
-aws s3 cp data/dataset.csv s3://mlops-dataset-bucket/
-```
+### Features
 
-### 6.2 Launch EC2 Instance
+| Feature | Type | Range | Description |
+|---------|------|-------|-------------|
+| `age` | int | 18-100 | Applicant's age |
+| `income` | float | ≥ 0 | Annual income |
+| `credit_score` | int | 300-850 | Credit score |
+| `years_employed` | int | ≥ 0 | Years of employment |
 
-1. Go to AWS Console → EC2
-2. Launch Instance:
-   - AMI: Ubuntu 22.04 LTS
-   - Instance type: t2.micro (Free Tier)
-   - Security Group: Allow SSH (22) and HTTP (8000)
-3. Download key pair (.pem file)
+### Target Variable
 
-### 6.3 Connect and Deploy
-
-```bash
-# SSH into EC2
-ssh -i "your-key.pem" ubuntu@<EC2-PUBLIC-IP>
-
-# Update and install Docker
-sudo apt update
-sudo apt install -y docker.io python3-pip
-
-# Start Docker service
-sudo systemctl start docker
-sudo systemctl enable docker
-
-# Pull and run Docker image
-sudo docker pull yourusername/mlops-api:v1
-sudo docker run -d -p 8000:8000 yourusername/mlops-api:v1
-
-# Verify running container
-sudo docker ps
-```
-
-### 6.4 Access Public API
-
-**Public Endpoint**: `http://<EC2-PUBLIC-IP>:8000`
-
-```bash
-# Test from browser or curl
-curl http://<EC2-PUBLIC-IP>:8000/health
-curl -X POST http://<EC2-PUBLIC-IP>:8000/predict \
-    -H "Content-Type: application/json" \
-    -d '{"age": 35, "income": 75000, "credit_score": 720, "years_employed": 8}'
-```
+| Value | Label |
+|-------|-------|
+| 0 | REJECTED |
+| 1 | APPROVED |
 
 ---
 
-## 📊 Summary of Deliverables
+## 🤝 Contributing
 
-| Task | Deliverable | Status |
-|------|-------------|--------|
-| 1.1 | Git init + folder structure | ✅ Complete |
-| 1.2 | DVC init + dataset tracking | ✅ Complete |
-| 1.3 | DVC training pipeline | ✅ Complete |
-| 2.1 | GitHub Actions workflow | ✅ Complete |
-| 2.2 | Unit tests (13 tests) | ✅ Complete |
-| 3.1 | Dockerfile | ✅ Complete |
-| 3.2 | Docker Hub push | ⏳ Pending (start Docker) |
-| 4.1 | Airflow DAG | ✅ Complete |
-| 5.1 | FastAPI endpoints | ✅ Complete |
-| 5.2 | Containerized API | ✅ Complete |
-| 6.1 | S3 bucket | 📝 Instructions provided |
-| 6.2 | EC2 instance | 📝 Instructions provided |
-| 6.3 | Deployed API | 📝 Instructions provided |
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
 
----
+### Code Style
 
-## 🔗 Links
-
-- **GitHub Repository**: `https://github.com/yourusername/mlops-assignment`
-- **Docker Hub**: `https://hub.docker.com/r/yourusername/mlops-app`
-- **AWS Public Endpoint**: `http://<EC2-PUBLIC-IP>:8000`
+- Follow PEP 8 guidelines
+- Use type hints where applicable
+- Write docstrings for functions and classes
+- Run linting before commits:
+  ```bash
+  flake8 src/ api/ tests/
+  pylint src/ api/
+  ```
 
 ---
 
-## 📝 Problems Faced & Solutions
+## 📄 License
 
-### Problem 1: DVC Command Changed
-- **Issue**: `dvc run` command not available in DVC 3.x
-- **Fix**: Used `dvc stage add` followed by `dvc repro`
-
-### Problem 2: Windows Path Issues
-- **Issue**: Unix-style paths don't work in Windows CMD
-- **Fix**: Used `python` instead of `./.venv/Scripts/python.exe` in dvc.yaml
-
-### Problem 3: Git User Not Configured
-- **Issue**: `git commit` failed due to missing user config
-- **Fix**: Ran `git config user.email` and `git config user.name`
+This project is for educational purposes as part of an ML Assignment.
 
 ---
 
-## 🎓 Learning Summary
+## 📞 Contact
 
-1. **DVC**: Learned to version control large datasets and create reproducible ML pipelines
-2. **GitHub Actions**: Implemented CI/CD with automated testing and linting
-3. **Docker**: Created containerized applications for consistent environments
-4. **Airflow**: Built DAGs for orchestrating ML workflows
-5. **FastAPI**: Developed RESTful APIs for ML model inference
-6. **AWS**: Deployed ML applications using EC2 and S3
+For questions or issues, please open an issue in the repository.
 
 ---
 
-## 📧 Contact
-
-**Student Name**: [Your Name]
-**Email**: [Your Email]
-**Course**: Machine Learning Operations
-
----
-
-*Last Updated: December 2024*
+<div align="center">
+  <b>Built with ❤️ using Python, FastAPI, scikit-learn, and Docker</b>
+</div>
